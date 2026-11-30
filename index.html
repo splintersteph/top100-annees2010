@@ -1,49 +1,112 @@
-﻿100
-L'Âge d'Or Rap FR 2010 — 2019 • Archives
- Top 100 Grille Liste Frise 2010–2019
-▶ Écouter 2010 → 2019
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Âge d'Or du Rap FR (2010–2019) — Top 100 Albums & Frise Historique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            sans: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#08080a',
+            surface: '#111115',
+            surfaceHover: '#18181f',
+            gold: '#d4af37',
+            goldLight: '#f3d36b',
+            vermilion: '#e11d48',
+            society: '#38bdf8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #08080a;
+      color: #f4f4f6;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .cover-shimmer {
+      background: linear-gradient(90deg, #141419 25%, #22222b 50%, #141419 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #08080a; }
+    ::-webkit-scrollbar-thumb { background: #27272f; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-black pb-28">
 
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded bg-gradient-to-br from-gold to-amber-700 flex items-center justify-center text-black font-display text-xl tracking-wider shadow-lg shadow-gold/20">100</div>
+        <div>
+          <span class="font-display text-lg tracking-wider uppercase text-white block leading-none">L'Âge d'Or Rap FR</span>
+          <span class="font-mono text-[10px] text-gold tracking-widest uppercase">2010 — 2019 • Archives</span>
+        </div>
+      </a>
 
+      <nav class="flex items-center bg-surface border border-white/10 rounded-lg p-1">
+        <button onclick="switchMode('grid')" id="nav-grid" class="px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all bg-gold text-black font-bold">
+          Top 100 Grille
+        </button>
+        <button onclick="switchMode('list')" id="nav-list" class="px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all text-zinc-400 hover:text-white">
+          Liste
+        </button>
+        <button onclick="switchMode('timeline')" id="nav-timeline" class="px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all text-zinc-400 hover:text-white flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-society animate-pulse"></span>
+          Frise 2010–2019
+        </button>
+      </nav>
 
+      <div class="hidden sm:flex items-center gap-3">
+        <button onclick="startDecadePlayback()" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-gold hover:text-black border border-white/15 hover:border-gold text-xs font-mono uppercase tracking-wider text-white transition-all flex items-center gap-2">
+          <span>▶</span> Écouter 2010 → 2019
+        </button>
+      </div>
+    </div>
+  </header>
 
-
-
-Édition Spéciale • 100 Albums & 20 Repères Société
-La décennie où le Rap Français a pris le pouvoir.
-De l'essor de YouTube et de la Trap jusqu'au sacre du streaming : explorez les 100 albums essentiels de 2010 à 2019 en regard des grands événements de société qui ont façonné la France.
-Explorer la Frise 2010–2019 ▶ Écouter dans l'ordre de sortie
-
-
-100 ALBUMS
-20 REPÈRES SOCIÉTÉ
-0/100 POCHETTES HD
-
-
-
-
-Podium de la Décennie Classement #1 — #3
-
-
-
-
-🔍
-Tous les courants Trap / Street Cloud Rap / Planant Boom Bap / Technique Mélodique / Pop Urbaine Conscient / Plume Avant-garde / Expérimental Tri : #1 → #100 Tri : #100 → #1 Tri : Sortie 2010 → 2019 Tri : Sortie 2019 → 2010 ★ Favoris (0)
-
-
-Tout (120) Albums (100) Société (20)
-
-
-✕
-
-
-
-
-
-
-
-
-#1 16 Sept. 2016
-Dans la légende — PNL
-Extrait audio
-⏮ ⏸ ⏭
-✕
+  <section id="top" class="relative pt-10 pb-12 border-b border-white/10 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_65%)] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold font-mono text-xs uppercase tracking-widest">
+            <span>Édition Spéciale</span> • <span>100 Albums & 20 Repères Société</span>
+          </div>
+          <h1 class="font-display text-5xl sm:text-7xl uppercase tracking-tight leading-[0.95] text-white">
+            La décennie où le <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold via-goldLight to-amber-500">Rap Français</span> a pris le pouvoir.
+          </h1>
+          <p class="text-zinc-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+            De l'essor de YouTube et de la Trap jusqu'au sacre du streaming : explorez les <strong class="text-white">100 albums essentiels de 2010 à 2019</strong> en regard des grands événements de société qui ont façonné la France.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="switchMode('timeline'); document.getElementById('explorer').scrollIntoView({behavior:'smooth'})" class="px-5 py-3 rounded-lg bg-gold hover:bg-goldLight text-black font-bold text-sm uppercase tracking-wider transition-all shadow-lg shadow-gold/20">
+              Explorer la Frise 2010–2019
+            </button>
+            <button onclick="startDecadePlayback()" class="px-5 py-3 rounded-lg bg-surface hover:bg-surfaceHover border border-white/15 text-white font-mono text-xs uppercase tracking-wider transition-all flex items-center gap-2">
+              <span class="text-gold">▶</span> Écouter dans l'ordre de sortie
+            </button>
+          </div>
+          <div class="flex items-center gap-6 pt-2 text-xs font-mono text-zinc-50
