@@ -109,4 +109,807 @@
               <span class="text-gold">▶</span> Écouter dans l'ordre de sortie
             </button>
           </div>
-          <div class="flex items-center gap-6 pt-2 text-xs font-mono text-zinc-50
+          <div class="flex items-center gap-6 pt-2 text-xs font-mono text-zinc-500">
+            <div><span class="text-white font-bold text-sm">100</span> ALBUMS</div>
+            <div><span class="text-society font-bold text-sm">20</span> REPÈRES SOCIÉTÉ</div>
+            <div><span id="cover-counter" class="text-gold font-bold text-sm">0/100</span> POCHETTES HD</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-surface/80 border border-white/10 rounded-2xl p-5 backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs uppercase tracking-widest text-gold">Podium de la Décennie</span>
+              <span class="font-mono text-[11px] text-zinc-500">Classement #1 — #3</span>
+            </div>
+            <div id="podium-container" class="grid grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="explorer" class="sticky top-16 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/10 py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <input type="text" id="search-input" placeholder="Rechercher un artiste, album, titre, événement..."
+            class="w-full bg-surface border border-white/10 focus:border-gold rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-zinc-500 outline-none transition-colors" />
+          <span class="absolute left-3 top-2.5 text-zinc-500 text-sm">🔍</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="style-filter" class="bg-surface border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 outline-none focus:border-gold">
+            <option value="all">Tous les courants</option>
+            <option value="Trap">Trap / Street</option>
+            <option value="Cloud Rap">Cloud Rap / Planant</option>
+            <option value="Boom Bap">Boom Bap / Technique</option>
+            <option value="Mélodique">Mélodique / Pop Urbaine</option>
+            <option value="Conscient">Conscient / Plume</option>
+            <option value="Avant-garde">Avant-garde / Expérimental</option>
+          </select>
+
+          <select id="sort-select" class="bg-surface border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 outline-none focus:border-gold">
+            <option value="rank-asc">Tri : #1 → #100</option>
+            <option value="rank-desc">Tri : #100 → #1</option>
+            <option value="date-asc">Tri : Sortie 2010 → 2019</option>
+            <option value="date-desc">Tri : Sortie 2019 → 2010</option>
+          </select>
+
+          <button onclick="toggleFavoritesOnly()" id="fav-filter-btn" class="px-3 py-2 rounded-lg bg-surface border border-white/10 text-xs font-mono text-zinc-300 hover:border-gold transition-colors">
+            ★ Favoris (<span id="fav-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="year-pills" class="flex items-center gap-1.5"></div>
+
+        <div id="timeline-subfilters" class="hidden items-center gap-1.5 shrink-0">
+          <button onclick="setTimelineFilter('all')" id="tl-all" class="px-2.5 py-1 rounded text-[11px] font-mono bg-white/15 text-white">Tout (120)</button>
+          <button onclick="setTimelineFilter('albums')" id="tl-albums" class="px-2.5 py-1 rounded text-[11px] font-mono text-zinc-400 hover:text-white">Albums (100)</button>
+          <button onclick="setTimelineFilter('society')" id="tl-society" class="px-2.5 py-1 rounded text-[11px] font-mono text-society/80 hover:text-society">Société (20)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="results-info" class="mb-6 flex items-center justify-between text-xs font-mono text-zinc-400"></div>
+    <div id="grid-view" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5"></div>
+    <div id="list-view" class="hidden space-y-2.5"></div>
+    <div id="timeline-view" class="hidden relative max-w-4xl mx-auto"></div>
+  </main>
+
+  <div id="album-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md" onclick="if(event.target===this) closeModal()">
+    <div class="bg-surface border border-white/15 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-gold hover:text-black text-white flex items-center justify-center font-mono transition-colors">✕</button>
+      <div id="modal-body" class="grid md:grid-cols-12"></div>
+    </div>
+  </div>
+
+  <div id="audio-player-bar" class="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-xl border-t border-gold/30 px-4 py-3 shadow-2xl transform translate-y-full transition-transform duration-300">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <img id="player-cover" src="" alt="" class="w-12 h-12 rounded object-cover bg-zinc-800 border border-white/10 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="player-badge" class="px-1.5 py-0.5 rounded bg-gold text-black font-mono text-[10px] font-bold">#1</span>
+            <span id="player-date" class="font-mono text-[11px] text-zinc-400">16 Sept. 2016</span>
+          </div>
+          <div id="player-title" class="font-bold text-sm text-white truncate">Dans la légende — PNL</div>
+          <div id="player-track" class="font-mono text-[11px] text-gold truncate">Extrait audio</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-4">
+        <button onclick="playPrevChronological()" class="p-2 text-zinc-400 hover:text-white font-mono text-sm" title="Album précédent">⏮</button>
+        <button onclick="toggleCurrentAudio()" id="player-play-btn" class="w-10 h-10 rounded-full bg-gold hover:bg-goldLight text-black flex items-center justify-center font-bold shadow-lg">⏸</button>
+        <button onclick="playNextChronological()" class="p-2 text-zinc-400 hover:text-white font-mono text-sm" title="Album suivant">⏭</button>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3 flex-1 max-w-xs">
+        <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+          <div id="player-progress" class="bg-gold h-full w-0 transition-all duration-200"></div>
+        </div>
+        <button onclick="stopAudio()" class="text-xs font-mono text-zinc-500 hover:text-white">✕</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const ALBUMS = [
+  { rank: 1, title: "Dans la légende", artist: "PNL", year: 2016, date: "2016-09-16", style: "Cloud Rap", cert: "Diamant (1M+)", label: "QLF Records", keyTrack: "Naha", review: "Le chef-d'œuvre absolu du cloud rap français. Une esthétique cinématographique, une mélancolie cosmique et une indépendance totale qui redéfinissent l'industrie musicale." },
+  { rank: 2, title: "Or Noir", artist: "Kaaris", year: 2013, date: "2013-10-21", style: "Trap", cert: "Platine", label: "Therapy Music / AZ", keyTrack: "Zoo", review: "La déflagration sonore de la décennie. Produit par Therapy, Kaaris importe la trap d'Atlanta avec une brutalité poétique et des punchlines gravées dans le marbre." },
+  { rank: 3, title: "Ipséité", artist: "Damso", year: 2017, date: "2017-04-28", style: "Cloud Rap", cert: "Diamant (900k+)", label: "92i / Capitol", keyTrack: "Macarena", review: "Un album introspection d'une noirceur fascinante, où chaque titre porte le nom d'une lettre grecque. Damso atteint le sommet de son écriture." },
+  { rank: 4, title: "Feu", artist: "Nekfeu", year: 2015, date: "2015-06-08", style: "Boom Bap", cert: "Diamant", label: "Seine Zoo / Polydor", keyTrack: "On verra", review: "Le pont parfait entre le rap technique des open mics parisiens et le grand public. Une énergie solaire et une plume d'une agilité rare." },
+  { rank: 5, title: "Lunatic", artist: "Booba", year: 2010, date: "2010-11-22", style: "Trap", cert: "2x Platine", label: "Tallac Records", keyTrack: "Caesar Palace", review: "Booba ouvre la décennie en patron incontesté, fusionnant l'esprit de son duo mythique avec des sonorités futuristes et froides." },
+  { rank: 6, title: "Deux frères", artist: "PNL", year: 2019, date: "2019-04-05", style: "Cloud Rap", cert: "Diamant", label: "QLF Records", keyTrack: "Au DD", review: "Du sommet de la Tour Eiffel au cœur des Tarterêts, Ademo et N.O.S livrent un album monumental d'émotion pure et de maîtrise artistique." },
+  { rank: 7, title: "Le Monde Chico", artist: "PNL", year: 2015, date: "2015-10-30", style: "Cloud Rap", cert: "3x Platine", label: "QLF Records", keyTrack: "Le monde ou rien", review: "L'acte fondateur de la révolution QLF : nappes aériennes, vocodeur mélancolique et chronique crue de la vie de quartier." },
+  { rank: 8, title: "Cyborg", artist: "Nekfeu", year: 2016, date: "2016-12-02", style: "Avant-garde", cert: "Diamant", label: "Seine Zoo", keyTrack: "Mauvaise graine", review: "Dévoilé par surprise en plein concert à Bercy, un disque plus sombre, dense et introspectif qui confirme le statut à part de Nekfeu." },
+  { rank: 9, title: "Agartha", artist: "Vald", year: 2017, date: "2017-01-20", style: "Avant-garde", cert: "2x Platine", label: "Mezoued / Capitol", keyTrack: "Eurotrap", review: "Absurde, satirique et terriblement lucide : Vald dynamite les codes du rap français avec un humour noir décapant." },
+  { rank: 10, title: "Destin", artist: "Ninho", year: 2019, date: "2019-03-22", style: "Mélodique", cert: "Diamant", label: "Mal Luné / Rec. 118", keyTrack: "Goutte d'eau", review: "La machine à tubes ultime. Ninho enchaîne les singles de diamant avec une efficacité mélodique et une polyvalence jamais vues en France." },
+  { rank: 11, title: "La fête est finie", artist: "Orelsan", year: 2017, date: "2017-10-20", style: "Conscient", cert: "Diamant", label: "7th Magnitude / Wagram", keyTrack: "Basique", review: "La consécration d'Orelsan : une radiographie implacable et touchante de la société française et de la trentaine." },
+  { rank: 12, title: "Nero Nemesis", artist: "Booba", year: 2015, date: "2015-12-04", style: "Trap", cert: "2x Platine", label: "Tallac Records", keyTrack: "92i Veyron", review: "Sans promo ni featurings externes majeurs, le Duc livre l'un de ses albums les plus sombres, secs et acérés de sa carrière." },
+  { rank: 13, title: "Lithopédion", artist: "Damso", year: 2018, date: "2018-06-15", style: "Cloud Rap", cert: "3x Platine", label: "92i / Capitol", keyTrack: "Smog", review: "Expérimental, déstructuré et habité, Damso repousse les limites de la chanson et du rap francophone." },
+  { rank: 14, title: "Les Étoiles vagabondes", artist: "Nekfeu", year: 2019, date: "2019-06-06", style: "Conscient", cert: "Diamant", label: "Seine Zoo", keyTrack: "Tricheur", review: "Accompagné d'un film au cinéma, un double album ambitieux nourri de voyages autour du monde et d'une quête de sens." },
+  { rank: 15, title: "Subliminal", artist: "Maître Gims", year: 2013, date: "2013-05-20", style: "Mélodique", cert: "Diamant (1M+)", label: "Wati B / Monstre Marin", keyTrack: "Bella", review: "Un raz-de-marée populaire historique qui propulse la voix et les mélodies urbaines au sommet des ventes françaises." },
+  { rank: 16, title: "My World", artist: "Jul", year: 2015, date: "2015-12-04", style: "Mélodique", cert: "Diamant", label: "Liga One Industry", keyTrack: "Wesh alors", review: "Le phénomène marseillais invente son propre langage musical, fédérateur et ultra-productif, brisant toutes les barrières de l'industrie." },
+  { rank: 17, title: "Flip", artist: "Lomepal", year: 2017, date: "2017-06-30", style: "Avant-garde", cert: "2x Platine", label: "Pineale Prod", keyTrack: "Yeux disent", review: "À la frontière du rap, du rock indé et de la chanson, Lomepal impose une sensibilité vulnérable et audacieuse." },
+  { rank: 18, title: "Futur", artist: "Booba", year: 2012, date: "2012-11-26", style: "Trap", cert: "2x Platine", label: "Tallac Records", keyTrack: "Caramel", review: "Booba amorce le virage trap et autotune qui dominera toute la seconde moitié des années 2010." },
+  { rank: 19, title: "XEU", artist: "Vald", year: 2018, date: "2018-02-02", style: "Trap", cert: "2x Platine", label: "Mezoued / Capitol", keyTrack: "Désaccordé", review: "Porté par l'hymne 'Désaccordé', Vald confirme son statut de tête d'affiche avec un album plus direct et percutant." },
+  { rank: 20, title: "Batterie faible", artist: "Damso", year: 2016, date: "2016-07-08", style: "Cloud Rap", cert: "2x Platine", label: "92i / Capitol", keyTrack: "BruxellesVie", review: "L'arrivée fracassante de la scène belge au premier plan : une plume crue, philosophique et sans concession." },
+  { rank: 21, title: "Le Chant des sirènes", artist: "Orelsan", year: 2011, date: "2011-09-26", style: "Conscient", cert: "2x Platine", label: "7th Magnitude", keyTrack: "La Terre est ronde", review: "Le disque de la maturité pour Orelsan, chroniqueur désabusé et drôle de la jeunesse provinciale française." },
+  { rank: 22, title: "Jeannine", artist: "Lomepal", year: 2018, date: "2018-12-07", style: "Mélodique", cert: "3x Platine", label: "Pineale Prod", keyTrack: "Trop beau", review: "Un album intime dédié à sa grand-mère, d'une richesse musicale et émotionnelle saluée par la critique et le public." },
+  { rank: 23, title: "Commando", artist: "Niska", year: 2017, date: "2017-09-22", style: "Trap", cert: "Diamant", label: "Charo / Capitol", keyTrack: "Réseaux", review: "L'énergie charo à son paroxysme : des refrains fédérateurs, des gimmicks cultes et une efficacité redoutable en club." },
+  { rank: 24, title: "Trône", artist: "Booba", year: 2017, date: "2017-12-01", style: "Trap", cert: "3x Platine", label: "Tallac Records", keyTrack: "Petite fille", review: "Vingt ans après ses débuts, Booba règne toujours sur le streaming avec un disque mélodique et crépusculaire." },
+  { rank: 25, title: "Comme prévu", artist: "Ninho", year: 2017, date: "2017-09-08", style: "Mélodique", cert: "3x Platine", label: "Mal Luné / Rec. 118", keyTrack: "Mamacita", review: "Le premier album studio de Ninho pose les bases de son hégémonie sur le rap français." },
+  { rank: 26, title: "JVLIVS", artist: "SCH", year: 2018, date: "2018-10-19", style: "Trap", cert: "Platine", label: "Maison Baron Rouge", keyTrack: "Otto", review: "Une fresque mafieuse cinématographique portée par des orchestrations grandioses et la voix théâtrale du S." },
+  { rank: 27, title: "A7", artist: "SCH", year: 2015, date: "2015-11-13", style: "Trap", cert: "2x Platine", label: "Braabus / Def Jam", keyTrack: "Champs-Élysées", review: "Une mixtape légendaire. Avec sa voix éraillée et son aura de personnage de film noir, SCH bouleverse les codes." },
+  { rank: 28, title: "Les Yeux plus gros que le monde", artist: "Black M", year: 2014, date: "2014-03-31", style: "Mélodique", cert: "Diamant", label: "Wati B", keyTrack: "Sur ma route", review: "Un succès populaire colossal qui installe durablement la pop urbaine sur les ondes nationales." },
+  { rank: 29, title: "Or Noir Part. 2", artist: "Kaaris", year: 2014, date: "2014-03-03", style: "Trap", cert: "Or", label: "Therapy Music", keyTrack: "S.E.V.R.A.N", review: "La suite directe d'Or Noir, prolongeant l'âge d'or du duo Kaaris / Therapy avec des morceaux devenus des classiques de concert." },
+  { rank: 30, title: "Autopsie Vol. 4", artist: "Booba", year: 2011, date: "2011-11-14", style: "Trap", cert: "Platine", label: "Tallac Records", keyTrack: "Bakel City Gang", review: "Plus qu'une mixtape, un laboratoire sonore où Booba teste les rythmiques trap qui vont dominer la décennie." },
+  { rank: 31, title: "L'Apogée", artist: "Sexion d'Assaut", year: 2012, date: "2012-03-05", style: "Mélodique", cert: "Diamant (1M+)", label: "Wati B", keyTrack: "Avant qu'elle parte", review: "Le collectif parisien au sommet de sa gloire, remplissant Bercy et imposant le rap comme musique populaire n°1." },
+  { rank: 32, title: "D.U.C", artist: "Booba", year: 2015, date: "2015-04-13", style: "Trap", cert: "2x Platine", label: "Tallac Records", keyTrack: "OKLM", review: "Un tournant résolument tourné vers les sonorités américaines actuelles et l'autotune mélancolique." },
+  { rank: 33, title: "La Source", artist: "1995", year: 2011, date: "2011-06-06", style: "Boom Bap", cert: "Classique Culte", label: "1995 / Undercover", keyTrack: "La Suite", review: "Avec l'EP 'La Source' de 1995, le retour triomphal du boom bap technique et de l'esprit freestyle sur YouTube." },
+  { rank: 34, title: "UMLA", artist: "Alpha Wann", year: 2018, date: "2018-09-21", style: "Boom Bap", cert: "Platine", label: "Don Dada Records", keyTrack: "Ça va ensemble", review: "Une masterclass d'écriture, de placements rythmiques et de précision chirurgicale. La référence absolue pour les puristes." },
+  { rank: 35, title: "1994", artist: "Hamza", year: 2017, date: "2017-10-27", style: "Mélodique", cert: "Platine", label: "Just Woke Up / Warner", keyTrack: "Life", review: "Le Saucegod bruxellois impose une musicalité R&B/Trap avant-gardiste inspirée d'Atlanta et Toronto." },
+  { rank: 36, title: "On s'est fait seul", artist: "Djadja & Dinaz", year: 2016, date: "2016-05-06", style: "Mélodique", cert: "2x Platine", label: "Carré Music", keyTrack: "J'fais mes affaires", review: "Les pionniers du rap mélodique de rue en France, authentiques et portés par une fan-base d'une fidélité hors norme." },
+  { rank: 37, title: "Anarchie", artist: "SCH", year: 2016, date: "2016-05-27", style: "Trap", cert: "2x Platine", label: "Braabus / Def Jam", keyTrack: "Je la connais", review: "Premier album studio pour SCH : baroque, romantique et brutal à la fois." },
+  { rank: 38, title: "Cœur blanc", artist: "Jul", year: 2016, date: "2016-12-02", style: "Mélodique", cert: "3x Platine", label: "D'or et de platine", keyTrack: "Tchikita", review: "L'album de 'Tchikita', tube générationnel aux centaines de millions d'écoutes qui consacre l'indépendance de Jul." },
+  { rank: 39, title: "Ce monde est cruel", artist: "Vald", year: 2019, date: "2019-10-11", style: "Avant-garde", cert: "Platine", label: "Echelon Music", keyTrack: "Journal perso II", review: "Plus sombre et introspectif, Vald y livre l'un des morceaux les plus marquants de sa carrière avec 'Journal perso II'." },
+  { rank: 40, title: "Rien 100 Rien", artist: "Jul", year: 2019, date: "2019-06-14", style: "Mélodique", cert: "3x Platine", label: "D'or et de platine", keyTrack: "JCVD", review: "Jul clôt la décennie au sommet de sa popularité avec des collaborations XXL et une énergie intacte." },
+  { rank: 41, title: "L'École des points vitaux", artist: "Sexion d'Assaut", year: 2010, date: "2010-03-29", style: "Boom Bap", cert: "4x Platine", label: "Wati B", keyTrack: "Désolé", review: "Le point de départ de la décennie : un album double face mêlant kickage pur et refrains fédérateurs." },
+  { rank: 42, title: "Dernier MC", artist: "Kery James", year: 2013, date: "2013-05-13", style: "Conscient", cert: "Platine", label: "Suther Kane", keyTrack: "Dernier MC", review: "Avec 'Dernier MC', Kery James signe un monument du rap conscient français." },
+  { rank: 43, title: "JesuispasséchezSo", artist: "Sofiane", year: 2017, date: "2017-01-27", style: "Trap", cert: "Platine", label: "Suther Kane / Capitol", keyTrack: "Toka", review: "Né d'une série de freestyles légendaires filmés dans toute la France, Fianso ramène le rap de rue au cœur de l'actualité." },
+  { rank: 44, title: "Bandit Saleté", artist: "Sofiane", year: 2017, date: "2017-05-12", style: "Trap", cert: "Platine", label: "Suther Kane / Capitol", keyTrack: "Mon p'tit loup", review: "Confirmation fulgurante pour Sofiane, porté par une énergie fédératrice et le concept 'Rentre dans le Cercle'." },
+  { rank: 45, title: "Polak", artist: "PLK", year: 2018, date: "2018-10-05", style: "Trap", cert: "2x Platine", label: "Panenka Music", keyTrack: "Problèmes", review: "PLK s'impose comme l'une des figures majeures de la nouvelle génération avec des productions efficaces et un flow tranchant." },
+  { rank: 46, title: "Pure", artist: "Maes", year: 2018, date: "2018-11-30", style: "Mélodique", cert: "2x Platine", label: "LDS / Capitol", keyTrack: "Madrina", review: "Originaire de Sevran, Maes apporte une douceur mélodique redoutable et signe avec Booba l'un des tubes de 2018." },
+  { rank: 47, title: "Double Hélice 2", artist: "Caballero & JeanJass", year: 2017, date: "2017-06-23", style: "Boom Bap", cert: "Or", label: "Back in the Dayz", keyTrack: "Sur mon nom", review: "Le duo bruxellois impose son style hédoniste, technique et décalé sur toute la francophonie." },
+  { rank: 48, title: "Double Hélice 3", artist: "Caballero & JeanJass", year: 2018, date: "2018-06-01", style: "Boom Bap", cert: "Platine", label: "Back in the Dayz", keyTrack: "Chef", review: "L'aboutissement de la trilogie Double Hélice, alliant productions soignées et alchimie unique." },
+  { rank: 49, title: "Zifukoro", artist: "Niska", year: 2016, date: "2016-06-03", style: "Trap", cert: "Platine", label: "Millenium / Capitol", keyTrack: "Mustapha Hadji", review: "Le premier album studio du rappeur d'Évry qui lance la vague charo dans toute la France." },
+  { rank: 50, title: "Mr Sal", artist: "Niska", year: 2019, date: "2019-09-06", style: "Trap", cert: "2x Platine", label: "Charo / Capitol", keyTrack: "Médicament", review: "Niska confirme son statut de poids lourd du rap français avec une efficacité redoutable." },
+  { rank: 51, title: "Cicatrices", artist: "Zola", year: 2019, date: "2019-04-05", style: "Trap", cert: "Platine", label: "Truth Records", keyTrack: "Papers", review: "Avec Kore à la production, Zola incarne la nouvelle vague trap mélodique d'Évry à l'énergie électrique." },
+  { rank: 52, title: "Paradise", artist: "Hamza", year: 2019, date: "2019-03-01", style: "Mélodique", cert: "Platine", label: "Just Woke Up / Warner", keyTrack: "HS", review: "Un album ambitieux et international où Hamza collabore avec Christine and the Queens, SCH et Oxmo Puccino." },
+  { rank: 53, title: "Prose Élite", artist: "Médine", year: 2017, date: "2017-02-24", style: "Conscient", cert: "Critique", label: "Din Records", keyTrack: "Grand Paris", review: "Porté par le posse cut historique 'Grand Paris', Médine livre l'un de ses disques les plus affûtés." },
+  { rank: 54, title: "Storyteller", artist: "Médine", year: 2018, date: "2018-04-13", style: "Conscient", cert: "Critique", label: "Din Records", keyTrack: "Bataclan", review: "Un album courageux et profondément humain qui interroge les fractures de la société française." },
+  { rank: 55, title: "Mon cœur avait raison", artist: "Maître Gims", year: 2015, date: "2015-08-28", style: "Mélodique", cert: "Diamant", label: "Wati B / Sony", keyTrack: "Sapés comme jamais", review: "Un double album à succès porté par l'incontournable 'Sapés comme jamais'." },
+  { rank: 56, title: "Ceinture noire", artist: "Maître Gims", year: 2018, date: "2018-03-23", style: "Mélodique", cert: "Diamant", label: "TF1 Musique", keyTrack: "La Même", review: "Gims confirme son statut de machine à tubes avec un disque éclectique certifié diamant." },
+  { rank: 57, title: "La Vie de rêve", artist: "Bigflo & Oli", year: 2018, date: "2018-11-23", style: "Conscient", cert: "3x Platine", label: "Polydor", keyTrack: "Demain", review: "Le duo toulousain touche un public transgénérationnel grâce à un storytelling sincère et accessible." },
+  { rank: 58, title: "La Vraie Vie", artist: "Bigflo & Oli", year: 2017, date: "2017-06-23", style: "Conscient", cert: "3x Platine", label: "Polydor", keyTrack: "Dommage", review: "Porté par 'Dommage' écrit avec Stromae, un immense succès populaire." },
+  { rank: 59, title: "Roi sans couronne", artist: "Nessbeal", year: 2011, date: "2011-11-21", style: "Trap", cert: "Classique Culte", label: "7th Magnitude", keyTrack: "Force et honneur", review: "Un disque sombre, mélancolique et viscéral qui a marqué toute une génération d'auditeurs." },
+  { rank: 60, title: "NE2S", artist: "Nessbeal", year: 2010, date: "2010-06-14", style: "Boom Bap", cert: "Classique Culte", label: "7th Magnitude", keyTrack: "Ça bouge pas", review: "L'écriture imagée et douloureuse de Nessbeal au sommet de son art dès le début de la décennie." },
+  { rank: 61, title: "Drôle de parcours", artist: "La Fouine", year: 2013, date: "2013-02-04", style: "Mélodique", cert: "2x Platine", label: "Banlieue Sale", keyTrack: "J'avais pas les mots", review: "Au cœur d'une année médiatique électrique, La Fouine signe l'un de ses plus gros succès commerciaux." },
+  { rank: 62, title: "La Fouine vs Laouni", artist: "La Fouine", year: 2011, date: "2011-02-14", style: "Mélodique", cert: "Platine", label: "Banlieue Sale", keyTrack: "D'où l'on vient", review: "Un double album ambitieux opposant son versant street et son versant introspectif." },
+  { rank: 63, title: "P.D.R.G.", artist: "Rohff", year: 2013, date: "2013-09-23", style: "Trap", cert: "Platine", label: "Foolek Empire", keyTrack: "Dounia", review: "Un double album fleuve où Rohff livre notamment le monumental 'Dounia'." },
+  { rank: 64, title: "Surnaturel", artist: "Rohff", year: 2018, date: "2018-12-14", style: "Boom Bap", cert: "Or", label: "Foolek Empire", keyTrack: "La Force", review: "Le retour attendu du Padre du rap game avec un disque dense fidèle à son ADN." },
+  { rank: 65, title: "En attendant l'Apogée", artist: "Sexion d'Assaut", year: 2011, date: "2011-04-04", style: "Boom Bap", cert: "Platine", label: "Wati B", keyTrack: "Qui t'a dit", review: "Une chronique street acérée avant l'explosion grand public de 'L'Apogée'." },
+  { rank: 66, title: "Paris Sud Minute", artist: "1995", year: 2012, date: "2012-12-31", style: "Boom Bap", cert: "Or", label: "Undercover / Polydor", keyTrack: "Réel", review: "Le premier album studio du collectif parisien qui a remis le rap boom bap au goût du jour." },
+  { rank: 67, title: "Jeunes Entrepreneurs", artist: "L'Entourage", year: 2014, date: "2014-05-26", style: "Boom Bap", cert: "Or", label: "Seine Zoo", keyTrack: "Sois pas timide", review: "Nekfeu, Alpha Wann, Jazzy Bazz, Deen Burbigo : toute une génération réunie sur un seul album." },
+  { rank: 68, title: "P-Town", artist: "Jazzy Bazz", year: 2016, date: "2016-02-26", style: "Boom Bap", cert: "Critique", label: "Grande Ville", keyTrack: "3h33", review: "Une déclaration d'amour nocturne et mélancolique à Paris." },
+  { rank: 69, title: "Nuit", artist: "Jazzy Bazz", year: 2018, date: "2018-09-07", style: "Cloud Rap", cert: "Or", label: "Grande Ville", keyTrack: "Éternité", review: "Une atmosphère cinématographique et introspective sublimée par des collaborations avec Nekfeu et Alpha Wann." },
+  { rank: 70, title: "Grand Cru", artist: "Deen Burbigo", year: 2017, date: "2017-03-17", style: "Boom Bap", cert: "Critique", label: "Saboteur Records", keyTrack: "Meilleur lendemain", review: "Une plume élégante et mature portée par l'un des techniciens les plus respectés de L'Entourage." },
+  { rank: 71, title: "Dans ma paranoïa", artist: "Jul", year: 2014, date: "2014-02-24", style: "Mélodique", cert: "Platine", label: "Liga One Industry", keyTrack: "Sors le cross volé", review: "Le premier album studio de Jul qui lance le phénomène marseillais à l'échelle nationale." },
+  { rank: 72, title: "Lacrizeomic", artist: "Jul", year: 2014, date: "2014-06-16", style: "Mélodique", cert: "Or", label: "Liga One Industry", keyTrack: "Briganté", review: "Le début d'un rythme de parution inédit dans l'histoire de la musique française." },
+  { rank: 73, title: "Émotions", artist: "Jul", year: 2016, date: "2016-06-24", style: "Mélodique", cert: "3x Platine", label: "D'or et de platine", keyTrack: "Mon bijou", review: "L'un des disques les plus emblématiques du répertoire de Jul." },
+  { rank: 74, title: "Corleone", artist: "Lacrim", year: 2014, date: "2014-09-01", style: "Trap", cert: "Platine", label: "Def Jam France", keyTrack: "Pocket Coffee", review: "Lacrim impose un rap de rue viscéral porté par une présence vocale unique." },
+  { rank: 75, title: "R.I.P.R.O. Vol. 1", artist: "Lacrim", year: 2015, date: "2015-06-01", style: "Trap", cert: "2x Platine", label: "Def Jam France", keyTrack: "Sablier", review: "Une mixtape référence qui installe la franchise R.I.P.R.O. au sommet des charts." },
+  { rank: 76, title: "Force & Honneur", artist: "Lacrim", year: 2017, date: "2017-03-31", style: "Trap", cert: "2x Platine", label: "Plata O Plomo", keyTrack: "Traîtres", review: "Un retour événement salué par un démarrage record en streaming." },
+  { rank: 77, title: "Le Bruit de mon âme", artist: "Kaaris", year: 2015, date: "2015-03-30", style: "Trap", cert: "Or", label: "Therapy / Def Jam", keyTrack: "Se-Vran", review: "Un deuxième album studio qui élargit la palette sonore de Kaaris tout en gardant sa puissance brute." },
+  { rank: 78, title: "Okou Gnakouri", artist: "Kaaris", year: 2016, date: "2016-11-11", style: "Trap", cert: "2x Platine", label: "Def Jam France", keyTrack: "Tchoin", review: "Kaaris démontre sa capacité à fédérer les clubs tout en conservant ses titres street incisifs." },
+  { rank: 79, title: "Dozo", artist: "Kaaris", year: 2017, date: "2017-11-03", style: "Trap", cert: "Platine", label: "Def Jam France", keyTrack: "Diarabi", review: "Un succès commercial majeur porté par des mélodies afro-trap efficaces." },
+  { rank: 80, title: "Le Fils du roi", artist: "Sadek", year: 2012, date: "2012-01-30", style: "Trap", cert: "Classique Culte", label: "Hostile Records", keyTrack: "Paye ton grec", review: "Le jeune prodige du 93 marque les esprits avec une maturité d'écriture saisissante." },
+  { rank: 81, title: "Nique le casino", artist: "Sadek", year: 2016, date: "2016-07-08", style: "Trap", cert: "Platine", label: "Rec. 118", keyTrack: "Le couteau", review: "Un disque sombre et cinématographique où Sadek déploie tout son sens du récit." },
+  { rank: 82, title: "Vulgaires Machines", artist: "Sadek", year: 2017, date: "2017-09-15", style: "Mélodique", cert: "Platine", label: "Rec. 118", keyTrack: "Madre Mia", review: "Avec 'Madre Mia' en duo avec Ninho, Sadek signe l'un des tubes de l'année." },
+  { rank: 83, title: "Universel", artist: "113", year: 2010, date: "2010-11-08", style: "Boom Bap", cert: "Héritage", label: "Sony Music", keyTrack: "We Be Hot", review: "L'album 'Universel' du 113 rappelle le poids historique du collectif de Vitry à l'aube des années 2010." },
+  { rank: 84, title: "Chef de famille", artist: "Rim'K", year: 2012, date: "2012-06-11", style: "Mélodique", cert: "Or", label: "Frenesik", keyTrack: "Call of Bitume", review: "Rim'K traverse les époques avec une aisance remarquable, notamment aux côtés de Booba." },
+  { rank: 85, title: "Mutant", artist: "Rim'K", year: 2018, date: "2018-09-21", style: "Trap", cert: "Platine", label: "Frenesik", keyTrack: "Air Max", review: "Porté par 'Air Max' avec Ninho, Tonton Rim'K prouve sa longévité exceptionnelle." },
+  { rank: 86, title: "Affranchis", artist: "Sofiane", year: 2018, date: "2018-01-26", style: "Trap", cert: "Platine", label: "Affranchis Music", keyTrack: "Lundi", review: "Fianso lance son propre label et s'impose comme un acteur incontournable de l'industrie." },
+  { rank: 87, title: "M.I.L.S", artist: "Ninho", year: 2016, date: "2016-10-21", style: "Trap", cert: "Platine", label: "Mal Luné", keyTrack: "Dis-moi que tu m'aimes", review: "La mixtape 'M.I.L.S' (Maintenant Ils Le Savent) qui révèle Ninho au grand public." },
+  { rank: 88, title: "M.I.L.S 2.0", artist: "Ninho", year: 2018, date: "2018-03-30", style: "Mélodique", cert: "3x Platine", label: "Mal Luné / Rec. 118", keyTrack: "Fendi", review: "Entre deux albums studio, Ninho transforme une simple mixtape en triomphe triple platine." },
+  { rank: 89, title: "Rêves de gosse", artist: "Dosseh", year: 2016, date: "2016-07-01", style: "Trap", cert: "Or", label: "Def Jam France", keyTrack: "Milliers d'euros", review: "Dosseh impose sa voix puissante et son sens de la formule." },
+  { rank: 90, title: "Vidalo$$a", artist: "Dosseh", year: 2018, date: "2018-07-06", style: "Mélodique", cert: "Platine", label: "Golden Eye", keyTrack: "Habitué", review: "Porté par l'hymne 'Habitué', l'album de la consécration pour le rappeur d'Orléans." },
+  { rank: 91, title: "Cosmopolitanie", artist: "Soprano", year: 2014, date: "2014-10-13", style: "Mélodique", cert: "Diamant", label: "Hostile Records", keyTrack: "Cosmo", review: "Soprano réussit sa mue vers une pop urbaine fédératrice et intergénérationnelle." },
+  { rank: 92, title: "L'Everest", artist: "Soprano", year: 2016, date: "2016-10-14", style: "Mélodique", cert: "Diamant", label: "Rec. 118", keyTrack: "En feu", review: "Un triomphe populaire qui mène Soprano jusqu'au Stade Vélodrome." },
+  { rank: 93, title: "Feu (Réédition)", artist: "Nekfeu", year: 2015, date: "2015-12-04", style: "Boom Bap", cert: "Diamant", label: "Seine Zoo", keyTrack: "Plume", review: "Huit inédits de très haut niveau qui prolongent l'impact historique de 'Feu'." },
+  { rank: 94, title: "MHD", artist: "MHD", year: 2016, date: "2016-04-15", style: "Mélodique", cert: "3x Platine", label: "Artside / Capitol", keyTrack: "Afro Trap Part. 3", review: "L'invention de l'Afro Trap : une révolution rythmique qui fait danser la France et le monde." },
+  { rank: 95, title: "19", artist: "MHD", year: 2018, date: "2018-09-19", style: "Mélodique", cert: "Platine", label: "Artside / Capitol", keyTrack: "Bella", review: "Confirmation internationale avec des invités prestigieux comme Wizkid et Stefflon Don." },
+  { rank: 96, title: "Dans la ruche", artist: "Guizmo", year: 2012, date: "2012-09-17", style: "Boom Bap", cert: "Critique", label: "Y&W", keyTrack: "GPG", review: "Productivité folle et plume écorchée vive : Guizmo marque le rap indépendant du début des années 2010." },
+  { rank: 97, title: "La Banquise", artist: "Guizmo", year: 2012, date: "2012-04-16", style: "Boom Bap", cert: "Critique", label: "Y&W", keyTrack: "Demain c'est mort", review: "L'authenticité brute d'un rappeur sans filtre." },
+  { rank: 98, title: "Ténébreux", artist: "Kekra", year: 2016, date: "2016-05-20", style: "Avant-garde", cert: "Critique", label: "VRL", keyTrack: "Tout seul", review: "Masqué et avant-gardiste, Kekra importe des sonorités grime et cloud inédites en France." },
+  { rank: 99, title: "Vréel 3", artist: "Kekra", year: 2018, date: "2018-09-28", style: "Avant-garde", cert: "Critique", label: "VRL", keyTrack: "9 Milli", review: "L'un des univers visuels et sonores les plus singuliers du rap français." },
+  { rank: 100, title: "Projet Blue Beam", artist: "Freeze Corleone", year: 2018, date: "2018-11-13", style: "Avant-garde", cert: "Culte Underground", label: "667 / MMS", keyTrack: "Jeremy Lin", review: "En marge des circuits traditionnels, le 667 pose les jalons de la vague drill et sombre qui explosera en 2020." }
+];
+
+const SOCIETY_EVENTS = [
+  { date: "2010-06-20", year: 2010, category: "Sport & Société", title: "Fiasco de Knysna en Afrique du Sud", desc: "Grève des joueurs de l'Équipe de France lors du Mondial 2010 : une fracture symbolique et médiatique majeure qui cristallise les tensions identitaires et sociales dans le pays." },
+  { date: "2010-10-06", year: 2010, category: "Tech & Culture", title: "Lancement d'Instagram & essor de la 3G", desc: "La démocratisation du smartphone et des réseaux visuels transforme la manière dont la jeunesse consomme la musique, l'image et les clips sur YouTube." },
+  { date: "2011-01-14", year: 2011, category: "Géopolitique", title: "Printemps arabes & mouvements des Indignés", desc: "De Tunis au Caire jusqu'aux places européennes, la jeunesse connectée fait tomber des régimes et conteste la crise financière mondiale." },
+  { date: "2011-09-01", year: 2011, category: "Industrie", title: "YouTube devient la première radio des jeunes", desc: "Les freestyles filmés (Rap Contenders, 1995, Booska-P) contournent les radios FM traditionnelles et créent un nouveau circuit de découverte musicale." },
+  { date: "2012-05-06", year: 2012, category: "Politique", title: "Élection de François Hollande", desc: "La gauche revient à l'Élysée après 17 ans d'absence, dans un contexte de crise économique persistante et de chômage élevé chez les jeunes." },
+  { date: "2012-11-01", year: 2012, category: "Tech", title: "Déploiement de la 4G en France", desc: "Le très haut débit mobile ouvre la voie à l'écoute musicale en mobilité permanente et prépare la révolution du streaming." },
+  { date: "2013-05-17", year: 2013, category: "Société", title: "Promulgation du Mariage pour tous", desc: "Une réforme sociétale historique précédée de mois de manifestations massives révélant de profondes lignes de fracture dans la société française." },
+  { date: "2013-10-01", year: 2013, category: "Musique & Économie", title: "Bascule vers le streaming (Spotify, Deezer)", desc: "Les plateformes d'écoute par abonnement commencent à supplanter le téléchargement légal et le CD, favorisant l'essor fulgurant des musiques urbaines." },
+  { date: "2014-06-01", year: 2014, category: "Société", title: "Défiance politique & essor des réseaux alternatifs", desc: "Entre records d'abstention aux élections européennes et montée des médias en ligne, une génération entière exprime son scepticisme envers les institutions." },
+  { date: "2015-01-07", year: 2015, category: "Drame National", title: "Attentats de janvier (Charlie Hebdo, Hyper Cacher)", desc: "La France est frappée au cœur. Les marches républicaines du 11 janvier rassemblent des millions de citoyens mais soulèvent aussi des débats sur la cohésion nationale." },
+  { date: "2015-11-13", year: 2015, category: "Drame National", title: "Attentats du 13 novembre à Paris et Saint-Denis", desc: "Une onde de choc générationnelle qui plonge le pays dans l'état d'urgence et marque durablement l'état d'esprit créatif et mélancolique de la décennie." },
+  { date: "2016-03-31", year: 2016, category: "Mouvement Social", title: "Nuit Debout & contestation de la Loi Travail", desc: "Place de la République à Paris et dans toute la France, des milliers de jeunes et de citoyens occupent l'espace public pour réinventer le débat démocratique." },
+  { date: "2016-07-10", year: 2016, category: "Sport & Émotion", title: "Euro 2016 en France & attentat de Nice", desc: "Un été contrasté entre la ferveur populaire autour des Bleus (emmenés par Griezmann et Pogba) et le deuil national du 14 juillet." },
+  { date: "2016-09-23", year: 2016, category: "Révolution Musicale", title: "Le SNEP intègre le streaming aux certifications", desc: "Tournant historique : les écoutes en streaming comptent désormais pour les disques d'or et de platine, consacrant officiellement la domination du rap." },
+  { date: "2017-05-07", year: 2017, category: "Politique", title: "Élection d'Emmanuel Macron", desc: "Dynamitage des partis traditionnels et élection du plus jeune président de la Ve République, symbole d'une recomposition politique inédite." },
+  { date: "2017-10-15", year: 2017, category: "Société", title: "L'onde de choc mondiale #MeToo", desc: "La libération de la parole des femmes bouleverse la société, la culture et les médias, interrogeant les représentations dans toutes les industries." },
+  { date: "2018-07-15", year: 2018, category: "Sport & Communion", title: "La France Championne du Monde 2018", desc: "Vingt ans après 1998, Mbappé, Pogba et Griezmann offrent une deuxième étoile aux Bleus dans une communion populaire portée par les hymnes du rap français." },
+  { date: "2018-11-17", year: 2018, category: "Mouvement Social", title: "Début du mouvement des Gilets Jaunes", desc: "Des ronds-points aux Champs-Élysées, une révolte sociale inédite contre la vie chère et la fracture territoriale secoue le pays pendant des mois." },
+  { date: "2019-04-15", year: 2019, category: "Patrimoine & Émotion", title: "Incendie de Notre-Dame de Paris", desc: "Le monde entier retient son souffle devant les images de la cathédrale en flammes, suscitant une vive émotion collective." },
+  { date: "2019-12-31", year: 2019, category: "Bilan Décennal", title: "Le Rap devient la musique n°1 en France", desc: "En dix ans, le rap français est passé de genre marginalisé des grandes radios à première industrie musicale du pays, représentant plus de la moitié du Top Singles." }
+];
+
+let currentMode = 'grid';
+let selectedYear = 'all';
+let timelineFilter = 'all';
+let showFavoritesOnly = false;
+let favorites = new Set(JSON.parse(localStorage.getItem('rapfr2010_favs') || '[]'));
+let coverCache = JSON.parse(localStorage.getItem('rapfr2010_covers_v2') || '{}');
+let previewCache = JSON.parse(localStorage.getItem('rapfr2010_previews_v2') || '{}');
+
+let currentAudio = null;
+let currentPlayingRank = null;
+let isPlaying = false;
+let progressInterval = null;
+
+function saveCaches() {
+  try {
+    localStorage.setItem('rapfr2010_covers_v2', JSON.stringify(coverCache));
+    localStorage.setItem('rapfr2010_previews_v2', JSON.stringify(previewCache));
+  } catch (e) {}
+}
+
+function updateCoverCounter() {
+  const count = Object.keys(coverCache).length;
+  const el = document.getElementById('cover-counter');
+  if (el) el.textContent = `${count}/100`;
+}
+
+function fallbackCoverDataUrl(album) {
+  const colors = ['#d4af37', '#e11d48', '#38bdf8', '#a855f7', '#10b981'];
+  const accent = colors[album.rank % colors.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+    <rect width="500" height="500" fill="#121217"/>
+    <circle cx="250" cy="250" r="195" fill="#09090b" stroke="${accent}" stroke-width="3" stroke-opacity="0.5"/>
+    <circle cx="250" cy="250" r="140" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+    <circle cx="250" cy="250" r="90" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+    <circle cx="250" cy="250" r="48" fill="${accent}"/>
+    <circle cx="250" cy="250" r="10" fill="#09090b"/>
+    <text x="28" y="48" fill="${accent}" font-family="monospace" font-size="22" font-weight="bold">#${album.rank} • ${album.year}</text>
+    <text x="28" y="438" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="bold">${escapeXml(album.artist.slice(0, 24))}</text>
+    <text x="28" y="470" fill="#a1a1aa" font-family="sans-serif" font-size="18">${escapeXml(album.title.slice(0, 32))}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function escapeXml(str) {
+  return str.replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+}
+
+async function fetchAlbumMedia(album) {
+  if (coverCache[album.rank]) return coverCache[album.rank];
+  const query = encodeURIComponent(`${album.artist} ${album.title}`);
+  try {
+    const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=album&country=FR&limit=5`);
+    const data = await res.json();
+    if (data.results && data.results.length > 0) {
+      const match = data.results.find(r =>
+        r.artistName.toLowerCase().includes(album.artist.toLowerCase().split(' ')[0])
+      ) || data.results[0];
+      if (match && match.artworkUrl100) {
+        const hdUrl = match.artworkUrl100.replace('100x100bb', '600x600bb');
+        coverCache[album.rank] = hdUrl;
+        saveCaches();
+        updateCoverCounter();
+        return hdUrl;
+      }
+    }
+  } catch (e) {}
+  return fallbackCoverDataUrl(album);
+}
+
+async function fetchAudioPreview(album) {
+  if (previewCache[album.rank]) return previewCache[album.rank];
+  const query = encodeURIComponent(`${album.artist} ${album.keyTrack}`);
+  try {
+    const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=song&country=FR&limit=5`);
+    const data = await res.json();
+    if (data.results && data.results.length > 0) {
+      const match = data.results.find(r => r.previewUrl) || data.results[0];
+      if (match && match.previewUrl) {
+        previewCache[album.rank] = match.previewUrl;
+        saveCaches();
+        return match.previewUrl;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+const coverObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const img = entry.target;
+      const rank = parseInt(img.dataset.rank, 10);
+      const album = ALBUMS.find(a => a.rank === rank);
+      if (album && !img.dataset.loaded) {
+        img.dataset.loaded = 'true';
+        fetchAlbumMedia(album).then(url => {
+          img.src = url;
+          img.classList.remove('cover-shimmer');
+        });
+      }
+      coverObserver.unobserve(img);
+    }
+  });
+}, { rootMargin: '250px' });
+
+function getChronologicalAlbums() {
+  return [...ALBUMS].sort((a, b) => a.date.localeCompare(b.date) || a.rank - b.rank);
+}
+
+function startDecadePlayback() {
+  const chrono = getChronologicalAlbums();
+  if (chrono.length > 0) playAlbumPreview(chrono[0].rank);
+}
+
+async function playAlbumPreview(rank) {
+  const album = ALBUMS.find(a => a.rank === rank);
+  if (!album) return;
+  stopAudio(false);
+  currentPlayingRank = rank;
+
+  const bar = document.getElementById('audio-player-bar');
+  bar.classList.remove('translate-y-full');
+
+  document.getElementById('player-badge').textContent = `#${album.rank}`;
+  document.getElementById('player-date').textContent = formatDateFr(album.date);
+  document.getElementById('player-title').textContent = `${album.title} — ${album.artist}`;
+  document.getElementById('player-track').textContent = `Chargement : ${album.keyTrack}...`;
+  document.getElementById('player-play-btn').textContent = '⏳';
+
+  const coverUrl = coverCache[album.rank] || await fetchAlbumMedia(album);
+  document.getElementById('player-cover').src = coverUrl;
+
+  const previewUrl = await fetchAudioPreview(album);
+  if (previewUrl) {
+    currentAudio = new Audio(previewUrl);
+    currentAudio.volume = 0.85;
+    currentAudio.play().then(() => {
+      isPlaying = true;
+      document.getElementById('player-play-btn').textContent = '⏸';
+      document.getElementById('player-track').textContent = `▶ Extrait : ${album.keyTrack} (${album.year})`;
+      startProgressTracker();
+    }).catch(() => {
+      document.getElementById('player-track').textContent = `Extrait indisponible — Passage au suivant...`;
+      setTimeout(playNextChronological, 1500);
+    });
+    currentAudio.onended = () => playNextChronological();
+  } else {
+    document.getElementById('player-track').textContent = `Aperçu audio non disponible pour ${album.keyTrack}`;
+    document.getElementById('player-play-btn').textContent = '▶';
+  }
+  renderCurrentView();
+}
+
+function startProgressTracker() {
+  clearInterval(progressInterval);
+  progressInterval = setInterval(() => {
+    if (currentAudio && currentAudio.duration) {
+      const pct = (currentAudio.currentTime / currentAudio.duration) * 100;
+      document.getElementById('player-progress').style.width = `${pct}%`;
+    }
+  }, 200);
+}
+
+function toggleCurrentAudio() {
+  if (!currentAudio) return;
+  if (isPlaying) {
+    currentAudio.pause();
+    isPlaying = false;
+    document.getElementById('player-play-btn').textContent = '▶';
+  } else {
+    currentAudio.play();
+    isPlaying = true;
+    document.getElementById('player-play-btn').textContent = '⏸';
+  }
+}
+
+function playNextChronological() {
+  const chrono = getChronologicalAlbums();
+  const idx = chrono.findIndex(a => a.rank === currentPlayingRank);
+  const next = chrono[(idx + 1) % chrono.length];
+  if (next) playAlbumPreview(next.rank);
+}
+
+function playPrevChronological() {
+  const chrono = getChronologicalAlbums();
+  const idx = chrono.findIndex(a => a.rank === currentPlayingRank);
+  const prev = chrono[(idx - 1 + chrono.length) % chrono.length];
+  if (prev) playAlbumPreview(prev.rank);
+}
+
+function stopAudio(hideBar = true) {
+  clearInterval(progressInterval);
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  isPlaying = false;
+  if (hideBar) {
+    currentPlayingRank = null;
+    document.getElementById('audio-player-bar').classList.add('translate-y-full');
+    renderCurrentView();
+  }
+}
+
+function formatDateFr(dateStr) {
+  const months = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+  const [y, m, d] = dateStr.split('-');
+  return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+}
+
+function getFilteredAlbums() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const style = document.getElementById('style-filter').value;
+  const sort = document.getElementById('sort-select').value;
+
+  let list = ALBUMS.filter(a => {
+    if (selectedYear !== 'all' && a.year !== parseInt(selectedYear, 10)) return false;
+    if (style !== 'all' && a.style !== style) return false;
+    if (showFavoritesOnly && !favorites.has(a.rank)) return false;
+    if (q) {
+      const hay = `${a.title} ${a.artist} ${a.year} ${a.style} ${a.keyTrack} ${a.review}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sort === 'rank-asc') list.sort((a, b) => a.rank - b.rank);
+  if (sort === 'rank-desc') list.sort((a, b) => b.rank - a.rank);
+  if (sort === 'date-asc') list.sort((a, b) => a.date.localeCompare(b.date));
+  if (sort === 'date-desc') list.sort((a, b) => b.date.localeCompare(a.date));
+
+  return list;
+}
+
+function renderCurrentView() {
+  const filtered = getFilteredAlbums();
+  const info = document.getElementById('results-info');
+
+  if (currentMode === 'timeline') {
+    renderTimelineView(filtered);
+    return;
+  }
+
+  info.innerHTML = `<span>Affichage de <strong class="text-white">${filtered.length}</strong> album(s)</span><span>Cliquez sur une pochette pour la critique & l'extrait audio</span>`;
+
+  if (currentMode === 'grid') {
+    const grid = document.getElementById('grid-view');
+    grid.innerHTML = filtered.map(a => {
+      const cached = coverCache[a.rank];
+      const isFav = favorites.has(a.rank);
+      const isNowPlaying = currentPlayingRank === a.rank;
+      return `
+        <article class="group bg-surface hover:bg-surfaceHover border ${isNowPlaying ? 'border-gold ring-2 ring-gold/40' : 'border-white/10 hover:border-gold/50'} rounded-xl overflow-hidden transition-all duration-300 flex flex-col cursor-pointer" onclick="openModal(${a.rank})">
+          <div class="relative aspect-square overflow-hidden bg-zinc-900">
+            <img data-rank="${a.rank}" src="${cached || fallbackCoverDataUrl(a)}" alt="${a.title}"
+              class="album-cover w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${cached ? '' : 'cover-shimmer'}" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30"></div>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/80 border border-gold/40 text-gold font-display text-base tracking-wider">#${a.rank}</span>
+            <button onclick="event.stopPropagation(); toggleFavorite(${a.rank})" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/70 text-xs flex items-center justify-center ${isFav ? 'text-gold' : 'text-zinc-400 hover:text-white'}">★</button>
+            <button onclick="event.stopPropagation(); playAlbumPreview(${a.rank})" title="Écouter l'extrait"
+              class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-gold text-black flex items-center justify-center text-xs font-bold shadow-lg opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all">
+              ${isNowPlaying ? '🔊' : '▶'}
+            </button>
+            <span class="absolute bottom-2.5 left-2.5 font-mono text-[10px] text-zinc-300 bg-black/60 px-1.5 py-0.5 rounded">${a.year}</span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-white group-hover:text-gold transition-colors line-clamp-1">${a.title}</h3>
+              <p class="text-xs text-zinc-400 mt-0.5 line-clamp-1">${a.artist}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+              <span>${a.style}</span>
+              <span class="text-zinc-400 truncate max-w-[95px]">${a.cert}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  } else if (currentMode === 'list') {
+    const listEl = document.getElementById('list-view');
+    listEl.innerHTML = filtered.map(a => {
+      const cached = coverCache[a.rank];
+      const isNowPlaying = currentPlayingRank === a.rank;
+      return `
+        <div onclick="openModal(${a.rank})" class="flex items-center gap-4 bg-surface hover:bg-surfaceHover border ${isNowPlaying ? 'border-gold' : 'border-white/10'} p-3 rounded-xl cursor-pointer transition-all">
+          <div class="w-12 font-display text-2xl text-gold text-center shrink-0">#${a.rank}</div>
+          <img data-rank="${a.rank}" src="${cached || fallbackCoverDataUrl(a)}" class="album-cover w-14 h-14 rounded-lg object-cover shrink-0 ${cached ? '' : 'cover-shimmer'}" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-white truncate">${a.title}</h3>
+              <span class="px-2 py-0.5 rounded bg-white/5 text-[10px] font-mono text-zinc-400 hidden sm:inline">${a.style}</span>
+            </div>
+            <p class="text-xs text-zinc-400">${a.artist} • <span class="font-mono text-zinc-500">${formatDateFr(a.date)}</span></p>
+          </div>
+          <div class="hidden md:block text-right text-xs font-mono text-zinc-400">
+            <div class="text-gold">${a.cert}</div>
+            <div class="text-[11px] text-zinc-500">Titre phare : ${a.keyTrack}</div>
+          </div>
+          <button onclick="event.stopPropagation(); playAlbumPreview(${a.rank})" class="w-9 h-9 rounded-full bg-white/10 hover:bg-gold hover:text-black flex items-center justify-center text-xs transition-colors shrink-0">
+            ${isNowPlaying ? '🔊' : '▶'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.querySelectorAll('.album-cover').forEach(img => {
+    if (!coverCache[img.dataset.rank]) coverObserver.observe(img);
+  });
+}
+
+function renderTimelineView(filteredAlbums) {
+  const tl = document.getElementById('timeline-view');
+  const info = document.getElementById('results-info');
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+  let items = [];
+  if (timelineFilter !== 'society') {
+    filteredAlbums.forEach(a => items.push({ type: 'album', date: a.date, year: a.year, data: a }));
+  }
+  if (timelineFilter !== 'albums' && !showFavoritesOnly) {
+    SOCIETY_EVENTS.forEach(ev => {
+      if (selectedYear !== 'all' && ev.year !== parseInt(selectedYear, 10)) return;
+      if (q && !`${ev.title} ${ev.desc} ${ev.category} ${ev.year}`.toLowerCase().includes(q)) return;
+      items.push({ type: 'society', date: ev.date, year: ev.year, data: ev });
+    });
+  }
+
+  items.sort((a, b) => a.date.localeCompare(b.date));
+
+  info.innerHTML = `<span>Frise Chronologique 2010 → 2019 : <strong class="text-white">${items.length}</strong> jalons affichés</span>
+    <button onclick="startDecadePlayback()" class="text-gold hover:underline">▶ Lancer l'écoute continue</button>`;
+
+  let lastYear = null;
+  let html = `<div class="absolute left-4 sm:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-gold via-society to-gold opacity-30"></div>`;
+
+  items.forEach((item, index) => {
+    if (item.year !== lastYear) {
+      lastYear = item.year;
+      html += `
+        <div class="relative flex items-center justify-start sm:justify-center my-8">
+          <span class="relative z-10 px-5 py-1.5 rounded-full bg-obsidian border-2 border-gold font-display text-2xl text-gold tracking-widest shadow-lg">${item.year}</span>
+        </div>
+      `;
+    }
+
+    const isLeft = index % 2 === 0;
+
+    if (item.type === 'society') {
+      const ev = item.data;
+      html += `
+        <div class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-8 mb-6 items-center">
+          <div class="absolute left-2.5 sm:left-1/2 sm:-translate-x-1/2 w-3.5 h-3.5 rounded-full bg-society ring-4 ring-obsidian"></div>
+          <div class="${isLeft ? 'sm:text-right sm:pr-6' : 'sm:col-start-2 sm:pl-6'}">
+            <div class="bg-sky-950/30 border border-society/30 rounded-xl p-4 backdrop-blur-sm">
+              <div class="flex items-center ${isLeft ? 'sm:justify-end' : ''} gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded bg-society/20 text-society font-mono text-[10px] uppercase tracking-wider">Repère Société • ${ev.category}</span>
+                <span class="font-mono text-[11px] text-zinc-400">${formatDateFr(ev.date)}</span>
+              </div>
+              <h4 class="font-bold text-white text-sm sm:text-base">${ev.title}</h4>
+              <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed">${ev.desc}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      const a = item.data;
+      const cached = coverCache[a.rank];
+      const isNowPlaying = currentPlayingRank === a.rank;
+      html += `
+        <div class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-8 mb-6 items-center">
+          <div class="absolute left-2.5 sm:left-1/2 sm:-translate-x-1/2 w-3.5 h-3.5 rounded-full ${isNowPlaying ? 'bg-gold scale-125' : 'bg-amber-500/80'} ring-4 ring-obsidian"></div>
+          <div class="${isLeft ? 'sm:pr-6' : 'sm:col-start-2 sm:pl-6'}">
+            <div onclick="openModal(${a.rank})" class="group bg-surface hover:bg-surfaceHover border ${isNowPlaying ? 'border-gold ring-2 ring-gold/30' : 'border-white/10 hover:border-gold/50'} rounded-xl p-3.5 flex items-center gap-3.5 cursor-pointer transition-all">
+              <img data-rank="${a.rank}" src="${cached || fallbackCoverDataUrl(a)}" class="album-cover w-16 h-16 rounded-lg object-cover shrink-0 ${cached ? '' : 'cover-shimmer'}" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-sm text-gold">#${a.rank}</span>
+                  <span class="font-mono text-[11px] text-zinc-400">${formatDateFr(a.date)}</span>
+                </div>
+                <h4 class="font-bold text-sm text-white group-hover:text-gold truncate">${a.title}</h4>
+                <p class="text-xs text-zinc-400 truncate">${a.artist} • <span class="text-zinc-500">${a.style}</span></p>
+              </div>
+              <button onclick="event.stopPropagation(); playAlbumPreview(${a.rank})" class="w-9 h-9 rounded-full bg-gold text-black flex items-center justify-center text-xs font-bold shrink-0 hover:scale-110 transition-transform">
+                ${isNowPlaying ? '🔊' : '▶'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  tl.innerHTML = html;
+  document.querySelectorAll('.album-cover').forEach(img => {
+    if (!coverCache[img.dataset.rank]) coverObserver.observe(img);
+  });
+}
+
+function openModal(rank) {
+  const a = ALBUMS.find(x => x.rank === rank);
+  if (!a) return;
+  const modal = document.getElementById('album-modal');
+  const body = document.getElementById('modal-body');
+  const cover = coverCache[a.rank] || fallbackCoverDataUrl(a);
+  const isFav = favorites.has(a.rank);
+  const yearEvents = SOCIETY_EVENTS.filter(e => e.year === a.year);
+
+  body.innerHTML = `
+    <div class="md:col-span-5 bg-zinc-950 p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-white/10">
+      <div class="relative w-52 h-52 sm:w-60 sm:h-60 rounded-xl overflow-hidden shadow-2xl border border-white/15">
+        <img id="modal-cover-img" src="${cover}" class="w-full h-full object-cover" />
+      </div>
+      <div class="mt-5 flex items-center gap-3 w-full justify-center">
+        <button onclick="playAlbumPreview(${a.rank})" class="flex-1 py-2.5 px-4 rounded-lg bg-gold hover:bg-goldLight text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
+          <span>▶</span> Écouter (${a.keyTrack})
+        </button>
+        <button onclick="toggleFavorite(${a.rank}); openModal(${a.rank})" class="p-2.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-sm ${isFav ? 'text-gold' : 'text-zinc-400'}">★</button>
+      </div>
+    </div>
+    <div class="md:col-span-7 p-6 sm:p-7 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-0.5 rounded bg-gold text-black font-display text-lg">#${a.rank}</span>
+        <span class="font-mono text-xs text-zinc-400">${formatDateFr(a.date)}</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 font-mono text-xs text-gold">${a.style}</span>
+      </div>
+      <div>
+        <h2 class="font-display text-3xl sm:text-4xl uppercase text-white tracking-wide">${a.title}</h2>
+        <p class="text-lg text-zinc-300 font-medium">${a.artist}</p>
+      </div>
+      <p class="text-sm text-zinc-300 leading-relaxed bg-white/[0.03] p-4 rounded-xl border border-white/5">${a.review}</p>
+      <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+        <div class="bg-black/40 p-3 rounded-lg border border-white/5">
+          <span class="text-zinc-500 block">CERTIFICATION</span>
+          <span class="text-white font-semibold">${a.cert}</span>
+        </div>
+        <div class="bg-black/40 p-3 rounded-lg border border-white/5">
+          <span class="text-zinc-500 block">LABEL</span>
+          <span class="text-white font-semibold">${a.label}</span>
+        </div>
+      </div>
+      ${yearEvents.length ? `
+        <div class="pt-2 border-t border-white/10">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-society block mb-1.5">Contexte Société en ${a.year} :</span>
+          <div class="space-y-1.5">
+            ${yearEvents.map(ev => `<div class="text-xs text-zinc-400"><strong class="text-zinc-200">${ev.title}</strong> — ${ev.desc}</div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+
+  if (!coverCache[a.rank]) {
+    fetchAlbumMedia(a).then(url => {
+      const img = document.getElementById('modal-cover-img');
+      if (img) img.src = url;
+    });
+  }
+}
+
+function closeModal() {
+  const modal = document.getElementById('album-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  ['grid', 'list', 'timeline'].forEach(m => {
+    const btn = document.getElementById(`nav-${m}`);
+    const view = document.getElementById(`${m}-view`);
+    if (m === mode) {
+      btn.className = 'px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all bg-gold text-black font-bold flex items-center gap-1.5';
+      view.classList.remove('hidden');
+    } else {
+      btn.className = 'px-3 py-1.5 rounded-md text-xs font-mono uppercase tracking-wider transition-all text-zinc-400 hover:text-white flex items-center gap-1.5';
+      view.classList.add('hidden');
+    }
+  });
+
+  const sub = document.getElementById('timeline-subfilters');
+  if (mode === 'timeline') {
+    sub.classList.remove('hidden');
+    sub.classList.add('flex');
+  } else {
+    sub.classList.add('hidden');
+    sub.classList.remove('flex');
+  }
+  renderCurrentView();
+}
+
+function setTimelineFilter(f) {
+  timelineFilter = f;
+  ['all', 'albums', 'society'].forEach(key => {
+    const btn = document.getElementById(`tl-${key}`);
+    btn.className = key === f
+      ? 'px-2.5 py-1 rounded text-[11px] font-mono bg-white/15 text-white font-bold'
+      : 'px-2.5 py-1 rounded text-[11px] font-mono text-zinc-400 hover:text-white';
+  });
+  renderCurrentView();
+}
+
+function toggleFavorite(rank) {
+  if (favorites.has(rank)) favorites.delete(rank);
+  else favorites.add(rank);
+  localStorage.setItem('rapfr2010_favs', JSON.stringify([...favorites]));
+  document.getElementById('fav-count').textContent = favorites.size;
+  renderCurrentView();
+}
+
+function toggleFavoritesOnly() {
+  showFavoritesOnly = !showFavoritesOnly;
+  const btn = document.getElementById('fav-filter-btn');
+  btn.classList.toggle('border-gold', showFavoritesOnly);
+  btn.classList.toggle('text-gold', showFavoritesOnly);
+  renderCurrentView();
+}
+
+function initYearPills() {
+  const years = ['all', 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019];
+  const container = document.getElementById('year-pills');
+  container.innerHTML = years.map(y => `
+    <button onclick="selectYear('${y}')" data-year="${y}"
+      class="year-pill px-2.5 py-1 rounded-md text-xs font-mono transition-colors ${y === 'all' ? 'bg-gold text-black font-bold' : 'bg-surface text-zinc-400 hover:text-white border border-white/5'}">
+      ${y === 'all' ? '2010–2019' : y}
+    </button>
+  `).join('');
+}
+
+function selectYear(y) {
+  selectedYear = y;
+  document.querySelectorAll('.year-pill').forEach(btn => {
+    const active = btn.dataset.year === String(y);
+    btn.className = `year-pill px-2.5 py-1 rounded-md text-xs font-mono transition-colors ${active ? 'bg-gold text-black font-bold' : 'bg-surface text-zinc-400 hover:text-white border border-white/5'}`;
+  });
+  renderCurrentView();
+}
+
+function renderPodium() {
+  const top3 = ALBUMS.slice(0, 3);
+  const container = document.getElementById('podium-container');
+  container.innerHTML = top3.map(a => `
+    <div onclick="openModal(${a.rank})" class="group cursor-pointer text-center">
+      <div class="relative aspect-square rounded-lg overflow-hidden border border-gold/40 mb-2 bg-zinc-900">
+        <img data-rank="${a.rank}" src="${coverCache[a.rank] || fallbackCoverDataUrl(a)}" class="album-cover w-full h-full object-cover group-hover:scale-105 transition-transform" />
+        <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-gold text-black font-display text-xs">#${a.rank}</span>
+      </div>
+      <div class="font-bold text-xs text-white truncate group-hover:text-gold">${a.title}</div>
+      <div class="text-[11px] text-zinc-400 truncate">${a.artist}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('search-input').addEventListener('input', renderCurrentView);
+document.getElementById('style-filter').addEventListener('change', renderCurrentView);
+document.getElementById('sort-select').addEventListener('change', renderCurrentView);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+initYearPills();
+renderPodium();
+document.getElementById('fav-count').textContent = favorites.size;
+updateCoverCounter();
+renderCurrentView();
+</script>
+</body>
+</html>
